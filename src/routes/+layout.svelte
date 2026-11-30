@@ -1,12 +1,13 @@
 <script lang="ts">
-	import Header from '$lib/header/Header.svelte';
+	import Header from '../lib/header/Header.svelte';
 	import '../app.css';
+	let { children } = $props();
 </script>
 
 <Header />
 
 <main>
-	<slot />
+	{@render children()}
 </main>
 
 <footer>

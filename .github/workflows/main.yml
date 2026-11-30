@@ -1,36 +1,44 @@
-name: AWS-Serverless-Deployment
-
+name: Verify and deploy
 on:
   push:
     branches: [master]
-
-env:
-  AWS_REGION: 'eu-central-1'
-  AWS_ACCOUNT: '044086961882'
-# permission can be added at job level or workflow level
+  pull_request:
+  workflow_dispatch:
 permissions:
-  id-token: write
-  contents: read # This is required for actions/checkout
+  contents: read
 jobs:
-  deployment:
+  verify:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Git clone the repository
-        uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
-          node-version: 18
-          cache: 'npm'
-      - name: install dependencies
-        run: |
-          yarn install
-      - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v1
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
-          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT }}:role/GitHubActionRole
-          role-session-name: serverless-workflows-deployment
-          aws-region: ${{ env.AWS_REGION }}
-      - name: build
-        run: |
-          yarn build
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: npm run deploy
+        env:
+          FQDN: ${{ vars.FQDN }}
