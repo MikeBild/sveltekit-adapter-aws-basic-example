@@ -2,7 +2,7 @@
 
 A prerendered SvelteKit application served through CloudFront and private S3.
 
-Use Node.js 24. The npm lockfile pins the [adapter v5.0.0 release archive](https://github.com/MikeBild/sveltekit-adapter-aws/releases/tag/v5.0.0). A local build writes AWS deployment artifacts to `build/`.
+Use Node.js 24. The npm lockfile pins the [adapter v5.0.1 release archive](https://github.com/MikeBild/sveltekit-adapter-aws/releases/tag/v5.0.1). A local build writes AWS deployment artifacts to `build/`.
 
 ```sh
 npm ci
